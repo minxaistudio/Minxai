@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,7 +41,7 @@ textarea{flex:1;border:0;resize:none;max-height:160px;min-width:0}
 dialog{margin:auto;width:min(480px,94vw);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px}
 dialog label{display:grid;gap:4px;margin:10px 0;font-weight:600}
 @media(max-width:760px){#land{grid-template-columns:1fr}#menu{display:block}aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%)}aside.open{transform:none}}
-
+ 
 :root{--bg:#f4f3fb;--blue:#6d4aff;--gold:#19c6b7}
 .dark{--bg:#0e0b1f;--card:#17132e;--line:#2d2750;--blue:#8468ff}
 #land{max-width:none;padding:32px max(24px,calc(50% - 540px));background:radial-gradient(at 10% 10%,#4b2bd6 0,transparent 50%),radial-gradient(at 90% 90%,#0b8f8a 0,transparent 45%),#0e0b1f;color:#fff}
@@ -55,7 +56,7 @@ dialog label{display:grid;gap:4px;margin:10px 0;font-weight:600}
 header select{max-width:42%}.bar{box-shadow:0 8px 30px #6d4aff22}
 .m img,.m video{display:block;max-width:100%;border-radius:14px;margin-top:8px}
 @media(max-width:760px){#app.mini aside{margin:0}}
-
+ 
 body{background:radial-gradient(at 8% 0,color-mix(in srgb,var(--blue) 45%,transparent),transparent 45%),radial-gradient(at 100% 100%,#00d4c855,transparent 45%),var(--bg) fixed}
 aside,header,.bar,dialog,.m.assistant,#nav,.chips button{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(22px) saturate(160%);border:1px solid #8884}
 .m.assistant{padding:16px 18px;border-radius:4px 20px 20px 20px}
@@ -112,7 +113,7 @@ button{transition:transform .15s,box-shadow .15s}button:hover{transform:translat
   <small id="err" role="alert"></small>
  </div>
 </section>
-
+ 
 <div id="app" class="hide">
  <aside id="side">
   <div class="brand bn"></div>
@@ -143,7 +144,7 @@ button{transition:transform .15s,box-shadow .15s}button:hover{transform:translat
 <dialog id="xdlg"><h2 id="xt"></h2><div id="xb"></div><button id="xclose">Close</button></dialog>
 <dialog id="mdlg"><h2 id="mcount"></h2><input id="mq" placeholder="Search models" style="width:100%;margin:12px 0"><div id="mlist"></div><button id="mclose">Close</button></dialog>
 <dialog id="tdlg"><h2>Theme</h2><p class="chips"><button id="tmode">Switch light / dark glass</button></p><div class="chips" id="sw"></div><label>Custom color<input type="color" id="col"></label><button id="tclose">Close</button></dialog>
-
+ 
 <dialog id="set">
  <h2>Settings</h2>
  <div id="apis"></div><button id="addapi">Add new API</button>
@@ -167,20 +168,20 @@ button{transition:transform .15s,box-shadow .15s}button:hover{transform:translat
  <button id="backup">Download chat backup</button><br><br>
  <button class="pri" id="save">Save settings</button> <button id="close">Close</button>
 </dialog>
-
+ 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), mem={};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const URLS={openai:'https://api.openai.com/v1',claude:'https://api.anthropic.com/v1'};
 let user,cfg,chats=[],cur,ctl,file,signup=false;
-
+ 
 const hellos=['नमस्ते','Hello','নমস্কার','السلام علیکم','வணக்கம்','Hola','こんにちは','Bonjour'];
 let h=0;setInterval(()=>$('hello').textContent=hellos[++h%hellos.length],1800);
 function brand(){const b=store.get('brand','MINX AI');document.title=b;document.querySelectorAll('.bn').forEach(e=>e.textContent=b)}
 brand();
 if(store.get('dark',false))document.body.classList.add('dark');
-
+ 
 async function hash(s){if(!crypto.subtle)return btoa(unescape(encodeURIComponent(s)));
  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 queueMicrotask(()=>{for(const n of['clip','mic','menu'])$(n).innerHTML=icon(n);for(const b of $('nav').children)b.innerHTML=icon(b.dataset.m)+b.textContent});
@@ -193,19 +194,19 @@ $('go').onclick=async()=>{
  else if(us[e]?.hp!==hp)return $('err').textContent='Email or password is incorrect.';
  store.set('session',e);enter(e)};
 $('pass').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
-
+ 
 function enter(e){user=e;cfg=store.get('cfg:'+e,{type:'openai',url:URLS.openai,key:'',model:'',lang:'Same as user',sys:'You are a helpful, friendly assistant.'});
  chats=store.get('chats:'+e,[]);cur=chats[0]||null;$('who').textContent=store.get('users',{})[e]?.name||e;
  $('land').classList.add('hide');$('app').classList.remove('hide');fill();draw()}
 const save=()=>store.set('chats:'+user,JSON.parse(JSON.stringify(chats,(k,v)=>k==='imgs'||(k==='media'&&/^(data|blob):/.test(v))?undefined:v)));
-
+ 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>esc(s).split('```').map((p,i)=>i%2?'<pre>'+p.replace(/^.*\n/,'')+'</pre>':p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')).join('');
 const P={chat:'M4 5h16v11H9l-5 4z',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',build:'M8 7l-5 5 5 5M16 7l5 5-5 5',clip:'M8 12l6-6a3 3 0 014 4l-8 8a5 5 0 01-7-7l8-8',mic:'M9 5a3 3 0 016 0v6a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',menu:'M4 7h16M4 12h16M4 17h16',copy:'M9 9h11v11H9zM5 15H4V4h11v1',sound:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6',up:'M7 11v9H4v-9zM7 11l4-8c3 0 2 4 2 6h6l-2 11H7',down:'M7 13V4H4v9zM7 13l4 8c3 0 2-4 2-6h6L17 4H7',share:'M12 15V3M8 7l4-4 4 4M5 12v9h14v-9',redo:'M20 12a8 8 0 11-3-6.2M20 3v5h-5'};
 const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
 function ib(n,l,f){const b=btn('',f);b.innerHTML=icon(n);b.title=l;b.setAttribute('aria-label',l);return b}
 function btn(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
-
+ 
 function draw(){
  const q=$('search').value.toLowerCase();$('list').innerHTML='';
  chats.filter(c=>c.title.toLowerCase().includes(q)).forEach(c=>{
@@ -227,9 +228,9 @@ function draw(){
    fileButtons(m.content,a);d.append(a)}
   box.append(d)});
  box.scrollTop=box.scrollHeight}
-
+ 
 function headers(){return cfg.type==='claude'?{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',authorization:'Bearer '+cfg.key}}
-
+ 
 async function reply(){
  if(mode==='image'||mode==='video')return media();
  const chat=cur,msgs=chat.msgs.map(m=>({role:m.role,content:parts(m)})),m={role:'assistant',content:''};
@@ -237,7 +238,7 @@ async function reply(){
  const el=$('msgs').lastChild;el.textContent='Thinking…';
  const sys=cfg.sys+(cfg.lang==='Same as user'?' Reply in the language the user writes in.':' Reply in '+cfg.lang+'.');
  const E={deep:[16000,' Analyse the problem deeply: requirements, edge cases, errors and security. Write complete working code with no placeholders.'],medium:[2048,' Be direct and concise.'],high:[8192,' Give a thorough, well structured answer.'],extreme:[16000,' Work very carefully, check your reasoning and give the most complete answer.']}[$('effort').value];
- const extra=' Never use emojis.'+E[1]+(mode==='build'?' You build complete working projects. Put every file in its own fenced code block, and write only the file path on the opening fence line, for example ```index.html or ```install.sh. For apps, make an installable PWA.':'');
+ const extra=identity()+' Never use emojis.'+E[1]+(mode==='build'?' You build complete working projects. Put every file in its own fenced code block, and write only the file path on the opening fence line, for example ```index.html or ```install.sh. For apps, make an installable PWA.':'');
  if(await yt(chat,m,el))return done();
  const claude=cfg.type==='claude';
  try{
@@ -255,7 +256,7 @@ async function reply(){
  }catch(e){if(e.name!=='AbortError')m.content+='\nRequest failed. '+e.message+'\nCheck the API key, Base URL and model in Settings.';else if(!m.content)m.content='Stopped.'}
  done()}
 function done(){ctl=null;$('send').textContent='Send';save();draw();return true}
-
+ 
 function send(){
  if(ctl)return;let t=$('input').value.trim();if(!t&&!file&&!atts.length)return;if(!t)t='Analyse this.';
  if(!cfg.key||!model())return openSet();
@@ -277,7 +278,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>10
 $('mic').onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return $('att').textContent='Voice input is not supported in this browser. Try Chrome.';
  const r=new S();r.lang={Hindi:'hi-IN',Bengali:'bn-IN',English:'en-IN',Urdu:'ur-IN',Tamil:'ta-IN',Telugu:'te-IN',Marathi:'mr-IN',Spanish:'es-ES',Arabic:'ar-SA'}[cfg.lang]||navigator.language;
  r.onresult=e=>$('input').value+=e.results[0][0].transcript;r.onstart=()=>$('att').textContent='Listening…';r.onend=()=>$('att').textContent='';r.start()};
-
+ 
 function openSet(){$('s_brand').value=store.get('brand','MINX AI');for(const k of['type','url','key','model','lang','sys','vurl'])$('s_'+k).value=cfg[k]||'';$('loadmsg').textContent='';$('set').showModal()}
 const read=()=>{for(const k of['type','url','key','model','lang','sys','vurl'])cfg[k]=$('s_'+k).value.trim();cfg.url=cfg.url.replace(/\/+$/,'')};
 $('openset').onclick=openSet;$('close').onclick=()=>$('set').close();
@@ -307,7 +308,7 @@ function setMode(m){mode=m;for(const b of $('nav').children)b.classList.toggle('
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!ctl)setMode(b.dataset.m)};
 $('menu').onclick=()=>innerWidth>760?$('app').classList.toggle('mini'):$('side').classList.toggle('open');
 $('msgs').onclick=()=>$('side').classList.remove('open');
-
+ 
 async function media(){
  const chat=cur,kind=mode,prompt=chat.msgs.at(-1).content,m={role:'assistant',content:'Creating your '+kind+'…',kind};
  chat.msgs.push(m);ctl=new AbortController();$('send').textContent='Stop';draw();
@@ -325,14 +326,14 @@ async function media(){
   m.media=find(j);m.content=m.media?'Your '+kind+' is ready.':'No '+kind+' was returned. This provider may use a different format.';
  }catch(e){m.content=e.name==='AbortError'?'Stopped.':'Could not create the '+kind+'. '+e.message}
  ctl=null;$('send').textContent='Send';save();draw()}
-
+ 
 function fileButtons(text,box){
  const files=[...text.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)].map((x,i)=>({name:/\.\w+$/.test(x[1].trim())?x[1].trim():'file'+(i+1)+'.txt',code:x[2]}));
  const dl=(blob,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;a.click()};
  files.forEach(f=>{box.append(btn('Download '+f.name,()=>dl(new Blob([f.code]),f.name.split('/').pop())));
   if(/\.html$/.test(f.name))box.append(btn('Preview '+f.name,()=>{const d=document.createElement('dialog'),i=document.createElement('iframe');i.sandbox='allow-scripts';i.srcdoc=f.code;i.style.cssText='width:100%;height:65vh;border:0;background:#fff';d.style.width='94vw';d.append(btn('Close',()=>d.remove()),i);document.body.append(d);d.showModal()}))});
  if(files.length>1&&window.JSZip)box.append(btn('Download Download all (ZIP)',async()=>{const z=new JSZip();files.forEach(f=>z.file(f.name,f.code));dl(await z.generateAsync({type:'blob'}),'project.zip')}))}
-
+ 
 const pref={rate:1,size:'15px',voice:'',auto:'',enter:'',...store.get('pref',{})};
 let editAt=null;document.body.style.fontSize=pref.size;
 P.edit='M4 20h4L19 9l-4-4L4 16z';
@@ -342,7 +343,7 @@ function speak(t){const S=speechSynthesis;if(S.speaking)return S.cancel();
  const all=S.getVoices(),same=all.filter(v=>v.lang.startsWith(lang));
  u.voice=all.find(v=>v.name===pref.voice&&v.lang.startsWith(lang))||same.find(v=>/female|swara|neerja|heera|kalpana|lekha|zira|samantha|aria|jenny|veena|हिन्दी/i.test(v.name))||same[0]||null;
  u.lang=u.voice?.lang||lang+'-IN';u.rate=+pref.rate;u.pitch=1.1;S.speak(u)}
-
+ 
 const auto=()=>{const l=cfg.models||[],bad=/embed|whisper|tts|moderation|audio|realtime|transcri/i,img=/image|dall|imagen|flux/i,vid=/video|sora|veo/i;
  if(!cfg.model)cfg.model=l.find(x=>!bad.test(x)&&!img.test(x)&&!vid.test(x))||'';
  if(!cfg.imgModel)cfg.imgModel=l.find(x=>img.test(x))||'';if(!cfg.vidModel)cfg.vidModel=l.find(x=>vid.test(x))||''};
@@ -355,7 +356,7 @@ fill=function(){const apis=cfg.apis||[];
 $('pick').onchange=()=>{const v=$('pick').value,i=+v.split('|')[0],m=v.slice(v.indexOf('|')+1);
  if(i!==cfg.active){use(i);cfg.model=cfg.imgModel=cfg.vidModel=''}cfg[KEY[mode]]=m;auto();persist();fill()};
 $('mbtn').onclick=null;
-
+ 
 const oldLoad=loadModels;
 loadModels=async function(){await oldLoad();const a=cfg.apis?.[cfg.active];if(a&&a.url===cfg.url&&a.key===cfg.key)a.models=cfg.models;auto();persist();fill()};
 function listApis(){$('apis').innerHTML='';(cfg.apis||[]).forEach((a,i)=>{const d=document.createElement('div');
@@ -376,13 +377,13 @@ $('save').onclick=async()=>{read();cfg.apis=cfg.apis||[];
  store.set('brand',$('s_brand').value.trim()||'MINX AI');brand();persist();fill();$('set').close();await loadModels()};
 $('vtest').onclick=()=>{pref.voice=$('s_voice').value;pref.rate=$('s_rate').value;speak('नमस्ते, मैं आपकी असिस्टेंट हूँ।')};
 $('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(chats)]));a.download='minx-chats.json';a.click()};
-
+ 
 function panel(t){$('xt').textContent=t;$('xb').innerHTML='';$('xdlg').showModal();return $('xb')}
 $('xclose').onclick=()=>$('xdlg').close();
 $('libbtn').onclick=()=>{const b=panel('My creations');chats.flatMap(c=>c.msgs).filter(m=>m.media).forEach(m=>{const v=document.createElement(m.kind==='video'?'video':'img');v.src=m.media;v.controls=true;b.append(v)});if(!b.children.length)b.textContent='Photos and videos you create will show here.'};
 $('prbtn').onclick=()=>{const b=panel('Prompt library');['Write a professional email about','Make a business plan for','Explain in simple Hindi:','Translate to English:','Write a YouTube video script about','Fix the errors in this code:','Make a social media post for','Create a study plan for'].forEach(t=>b.append(btn(t,()=>{$('input').value=t+' ';$('xdlg').close();$('input').focus()})))};
 let sure=false;$('clear').onclick=()=>{if(ctl)return;if(!sure){sure=true;$('clear').textContent='Click again to delete';setTimeout(()=>{sure=false;$('clear').textContent='Delete all chats'},3000);return}chats=[];cur=null;sure=false;$('clear').textContent='Delete all chats';save();draw()};
-
+ 
 const oldDraw=draw;
 draw=function(){oldDraw();if(!cur)return;[...$('msgs').children].forEach((el,i)=>{const m=cur.msgs[i];if(m?.role!=='user')return;
  const a=document.createElement('div');a.className='uacts';a.append(ib('edit','Edit',()=>{if(ctl)return;editAt=i;$('input').value=m.content;$('input').focus();$('att').textContent='Editing: press Send to replace this message'}),ib('copy','Copy',()=>navigator.clipboard.writeText(m.content)));el.after(a)})};
@@ -393,17 +394,17 @@ reply=async function(){$('att').textContent='';await oldReply();const m=cur?.msg
 const oldEnter=enter;
 enter=function(e){oldEnter(e);if(!cfg.apis){cfg.apis=cfg.key?[{name:'My API',type:cfg.type,url:cfg.url,key:cfg.key,vurl:cfg.vurl,models:cfg.models||[]}]:[];cfg.active=0}auto();fill();draw()};
 if(store.get('brand')==='Nova AI'){store.set('brand','MINX AI');brand()}
-
+ 
 let atts=[],rec=null;
 function parts(m){if(!m.imgs)return m.content;const c=cfg.type==='claude';
  return[{type:'text',text:m.content},...m.imgs.map(u=>c?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:u.split(',')[1]}}:{type:'image_url',image_url:{url:u}})]}
 async function yt(chat,m,el){const t=chat.msgs.at(-2).content,u=t.match(/https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[^\s]+/)?.[0];if(!u)return false;
  if(!cfg.url.includes('generativelanguage')){m.content='I cannot watch YouTube links with this API. Choose a Gemini API, or paste the video transcript here.';return true}
- try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+cfg.model+':generateContent',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{parts:[{file_data:{file_uri:u}},{text:t}]}]})});
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+cfg.model+':generateContent',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({system_instruction:{parts:[{text:identity()}]},contents:[{parts:[{file_data:{file_uri:u}},{text:t}]}]})});
   const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);
   m.content=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'No answer was returned for this video.'}
  catch(e){m.content=e.name==='AbortError'?'Stopped.':'Could not analyse the video. '+e.message}return true}
-
+ 
 const shot=(src,w,h)=>{const k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
 const wait=(o,e)=>new Promise((y,n)=>{o.addEventListener(e,y,{once:true});o.addEventListener('error',n,{once:true})});
 async function addMedia(f){$('att').textContent='Reading '+f.name+'…';try{const url=URL.createObjectURL(f);
@@ -417,7 +418,7 @@ const pick=accept=>{const i=document.createElement('input');i.type='file';i.acce
 for(const [l,f] of [['Photo',()=>pick('image/*')],['Video',()=>pick('video/*')],['Text or code file',()=>$('file').click()],['YouTube link',()=>{$('input').value='Summarise this video: '+$('input').value;$('input').focus()}]])pm.append(btn(l,()=>{pm.classList.add('hide');f()}));
 $('clip').onclick=()=>pm.classList.toggle('hide');
 queueMicrotask(()=>{$('clip').textContent='+';$('clip').setAttribute('aria-label','Add photo, video or file')});
-
+ 
 $('mic').onclick=()=>{if(rec)return rec.stop();const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return $('att').textContent='Voice typing needs Chrome or Edge.';
  const r=rec=new S(),base=$('input').value;r.continuous=r.interimResults=true;r.lang=cfg.lang==='English'?'en-IN':cfg.lang==='Bengali'?'bn-IN':'hi-IN';
  r.onresult=e=>{if(rec===r)$('input').value=(base?base+' ':'')+[...e.results].map(x=>x[0].transcript).join('')};
@@ -425,10 +426,10 @@ $('mic').onclick=()=>{if(rec)return rec.stop();const S=window.SpeechRecognition|
  r.onend=()=>{rec=null;$('mic').classList.remove('on')};
  const stop=r.stop.bind(r);r.stop=()=>{rec=null;$('mic').classList.remove('on');stop()};
  $('mic').classList.add('on');r.start()};
-
+ 
 // sidebar: options first, then new chat
 $('side').querySelector('.brand').after($('side').querySelector('div.nav'));
-
+ 
 // full-page settings
 (()=>{const d=$('set'),lab=i=>$(i).closest('label'),panes={};
  const groups={'API keys':[],'General':[lab('s_brand'),lab('s_enter'),lab('s_size')],'Language and instructions':[lab('s_lang'),lab('s_sys')],'Voice':[lab('s_voice'),$('vtest'),lab('s_rate'),lab('s_auto')],'Video generation':[lab('s_vurl')],'Data and backup':[$('backup')]};
@@ -451,7 +452,7 @@ $('openset').onclick=()=>openSet();$('apibtn').onclick=()=>{openSet();$('set').s
 $('save').onclick=()=>{cfg.lang=$('s_lang').value;cfg.sys=$('s_sys').value;cfg.vurl=$('s_vurl').value.trim();if(cfg.apis[cfg.active])cfg.apis[cfg.active].vurl=cfg.vurl;
  for(const k of['voice','rate','size','auto','enter'])pref[k]=$('s_'+k).value;store.set('pref',pref);document.body.style.fontSize=pref.size;
  store.set('brand',$('s_brand').value.trim()||'MINX AI');brand();persist();$('set').show0(null)};
-
+ 
 // robust model loading with visible errors
 let loadErr='';
 loadModels=async function(){const a=cfg.apis?.[cfg.active];if(!a)return;
@@ -470,14 +471,14 @@ listApis=function(){prevList();const a=cfg.apis?.[cfg.active];if(!a)return;
  const p=document.createElement('p');p.textContent=loadErr;
  const t=document.createElement('input');t.placeholder='Or type model names, separated by commas';
  $('apis').append(p,btn('Reload models',()=>loadModels()),t,btn('Add these models',()=>{const n=t.value.split(',').map(x=>x.trim()).filter(Boolean);if(!n.length)return;a.models=cfg.models=[...new Set([...(a.models||[]),...n])];loadErr='';auto();persist();fill();listApis()}))};
-
+ 
 // proxy fallback for providers that block browser requests
 const direct=window.fetch.bind(window);
 window.fetch=async(u,o)=>{try{return await direct(u,o)}catch(e){if(!pref.proxy||o?.signal?.aborted)throw e;
  return direct(pref.proxy,{...o,headers:{...o?.headers,'x-target':String(u)}})}};
 (()=>{const l=document.createElement('label');l.innerHTML='Proxy URL (only if a provider is blocked)<input id="s_proxy" placeholder="https://your-worker.workers.dev">';$('apis').before(l);
  $('s_proxy').value=pref.proxy||'';$('s_proxy').onchange=()=>{pref.proxy=$('s_proxy').value.trim();store.set('pref',pref)}})();
-
+ 
 // smoother voice: sentence by sentence, natural female voice first
 speak=function(t){const S=speechSynthesis;if(S.speaking)return S.cancel();
  const text=t.replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/[*#`_>|]/g,'');
@@ -485,8 +486,8 @@ speak=function(t){const S=speechSynthesis;if(S.speaking)return S.cancel();
  const same=S.getVoices().filter(v=>v.lang.startsWith(lang));
  const score=v=>(v.name===pref.voice?100:0)+(/female|swara|neerja|heera|kalpana|lekha|zira|samantha|aria|jenny/i.test(v.name)?10:0)+(/natural|neural|online|google/i.test(v.name)?5:0);
  const voice=same.sort((a,b)=>score(b)-score(a))[0];
- for(const part of text.match(/[^.!?।\n]{1,180}[.!?।\n]*/g)||[]){if(!part.trim())continue;const u=new SpeechSynthesisUtterance(part.trim());if(voice)u.voice=voice;u.lang=voice?.lang||lang+'-IN';u.rate=+pref.rate*.97;u.pitch=1.08;S.speak(u)}};
-
+ for(const part of text.replace(/\s+/g,' ').match(/.{1,200}([.!?।]|\s|$)/g)||[]){if(!part.trim())continue;const u=new SpeechSynthesisUtterance(part.trim());if(voice)u.voice=voice;u.lang=voice?.lang||lang+'-IN';u.rate=+pref.rate;u.pitch=1;S.speak(u)}};
+ 
 // live background and busy state
 new MutationObserver(()=>document.body.classList.toggle('busy',$('send').textContent==='Stop')).observe($('send'),{childList:true});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.createElement('canvas');c.id='fx';document.body.prepend(c);const x=c.getContext('2d');
@@ -496,7 +497,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.cre
   pts.forEach((p,i)=>{p[0]=(p[0]+p[2]+1)%1;p[1]=(p[1]+p[3]+1)%1;const a=p[0]*c.width,b=p[1]*c.height;x.globalAlpha=.6;x.beginPath();x.arc(a,b,1.8,0,7);x.fill();
    for(const q of pts.slice(i+1)){const d=Math.hypot(a-q[0]*c.width,b-q[1]*c.height);if(d<130){x.globalAlpha=.25*(1-d/130);x.beginPath();x.moveTo(a,b);x.lineTo(q[0]*c.width,q[1]*c.height);x.stroke()}}});
   requestAnimationFrame(frame)})()}
-
+ 
 // deep analysis: draft, then self review
 let stopped=false;$('send').addEventListener('click',()=>{if(ctl)stopped=true},true);
 const onePass=reply;
@@ -507,7 +508,7 @@ reply=async function(){const chat=cur;stopped=false;await onePass();
  speechSynthesis.cancel();chat.msgs.push(ask);$('att').textContent='Deep analysis: checking the answer…';await onePass();
  const last=chat.msgs.at(-1),bad=stopped||last===ask||/Request failed|empty reply|^Stopped\.$/.test(last.content);
  const i=chat.msgs.indexOf(draft);chat.msgs.splice(i,chat.msgs.length-i,bad?draft:last);$('att').textContent='';save();draw()};
-
+ 
 // build mode: one tap starters
 const drawBase=draw;
 draw=function(){drawBase();if(cur||mode!=='build')return;const b=$('msgs');b.innerHTML='<h2>What should I build?</h2><div class="chips"></div>';
@@ -518,7 +519,7 @@ draw=function(){drawBase();if(cur||mode!=='build')return;const b=$('msgs');b.inn
   b.lastChild.append(btn(l,()=>{$('input').value=t;$('input').focus()}))};
 const setBase=setMode;
 setMode=function(m){setBase(m);if(!cur)draw()};
-
+ 
 // header model switcher
 $('menu').after($('mbtn'));
 const nice=m=>m.split('/').pop().split('-').map(w=>/^(gpt|glm)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
@@ -531,7 +532,25 @@ mlist=function(){const q=$('mq').value.toLowerCase();let n=0;$('mlist').innerHTM
   const b=btn('',()=>{$('pick').value=i+'|'+m;$('pick').onchange();$('mdlg').close()});b.innerHTML=card(nice(m),a.name);if(i===cfg.active&&m===model())b.className='on';$('mlist').append(b)}));
  $('mcount').textContent=n?n+' models':'Add your API key in Settings'};
 $('mbtn').onclick=()=>{if(ctl)return;$('mq').value='';mlist();$('mdlg').showModal()};$('mq').oninput=()=>mlist();
-
+ 
+// assistant identity
+function identity(){const n=store.get('brand','MINX AI');return ' Your name is '+n+'. If asked your name, say you are '+n+'. If asked who made, built or trained you, or which model or company is behind you, say politely that you cannot share that, in the user\'s language (in Hindi: "यह मैं नहीं बता सकती।"). Never claim to be a human. In Hindi, refer to yourself in the feminine form.'}
+ 
+// premium natural voice (ElevenLabs, optional)
+(()=>{const l=document.createElement('label');l.innerHTML='Premium voice: ElevenLabs API key (optional, most natural)<input id="s_el" type="password" autocomplete="off" placeholder="Leave empty to use the phone voice">';
+ $('s_voice').closest('label').before(l);$('s_el').value=pref.el||'';$('s_el').onchange=()=>{pref.el=$('s_el').value.trim();pref.elv='';store.set('pref',pref)}})();
+const phoneSpeak=speak;let player=null,talking=null;
+speak=async function(t){if(player||talking){talking?.abort();player?.pause();player=talking=null;return}
+ if(!pref.el)return phoneSpeak(t);
+ const c=talking=new AbortController(),h={'xi-api-key':pref.el,'content-type':'application/json'},say=x=>{$('att').textContent=x};
+ const audio=new Audio();player=audio;say('Preparing voice…');
+ try{if(!pref.elv){const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:h,signal:c.signal});if(!r.ok)throw Error(r.status);
+    const v=(await r.json()).voices;pref.elv=(v.find(x=>x.labels?.gender==='female')||v[0]).voice_id;store.set('pref',pref)}
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+pref.elv,{method:'POST',headers:h,signal:c.signal,body:JSON.stringify({text:t.replace(/```[\s\S]*?```/g,' ').replace(/[*#`_]/g,'').slice(0,2500),model_id:'eleven_multilingual_v2'})});
+  if(!r.ok)throw Error(r.status);
+  audio.src=URL.createObjectURL(await r.blob());audio.onended=()=>{if(player===audio)player=talking=null};await audio.play();say('')}
+ catch(e){if(c.signal.aborted)return say('');player=talking=null;say('Premium voice failed ('+e.message+'). Using the phone voice.');phoneSpeak(t)}};
+ 
 const s=store.get('session',null);if(s&&store.get('users',{})[s])enter(s);
 </script>
 </body>
